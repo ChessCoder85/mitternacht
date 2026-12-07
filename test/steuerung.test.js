@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { tasteZuAktion, leseHash } from '../src/steuerung.js';
+import { tasteZuAktion, leseHash, zielIstEingabe } from '../src/steuerung.js';
 
 test('Tasten und Fernbedienung', () => {
   for (const t of ['ArrowRight', 'ArrowDown', 'PageDown', ' ']) assert.equal(tasteZuAktion(t, false), 'weiter', t);
@@ -19,4 +19,14 @@ test('leseHash', () => {
   for (const h of ['', '#vorfuehren=0,1,1,1', '#vorfuehren=2,-3,-5,9', '#vorfuehren=2,-3,-5,0', '#vorfuehren=100,1,1,1', '#vorfuehren=2,x,1,1', '#quatsch']) {
     assert.equal(leseHash(h), null, h);
   }
+});
+
+test('Leertaste auf einem angeklickten Knopf schaltet weiter, nur Formulare behalten ihre Tasten', () => {
+  assert.equal(zielIstEingabe('BUTTON', false), false);
+  assert.equal(zielIstEingabe('BODY', false), false);
+  assert.equal(zielIstEingabe('INPUT', false), true);
+  assert.equal(zielIstEingabe('TEXTAREA', false), true);
+  assert.equal(zielIstEingabe('SELECT', false), true);
+  assert.equal(zielIstEingabe('BUTTON', true), true);
+  assert.equal(tasteZuAktion(' ', zielIstEingabe('BUTTON', false)), 'weiter');
 });

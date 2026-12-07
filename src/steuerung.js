@@ -18,3 +18,9 @@ export function leseHash(hash) {
   if (a === 0 || [a, b, c].some((k) => Math.abs(k) > 99) || schritt < 1 || schritt > 6) return null;
   return { modus: 'vorfuehren', a, b, c, schritt };
 }
+
+// Nur echte Eingabefelder und das Formular „Gleichung ändern“ behalten ihre Tasten.
+// Ein angeklickter Knopf (Firefox unter Linux behält danach den Fokus) zählt nicht dazu.
+export function zielIstEingabe(tagName, imFormular) {
+  return imFormular || ['INPUT', 'TEXTAREA', 'SELECT'].includes(tagName);
+}

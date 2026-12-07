@@ -1,5 +1,5 @@
 // Einstieg: Moduswechsel, Tastatur, Vollbild und Startadresse.
-import { tasteZuAktion, leseHash } from './steuerung.js';
+import { tasteZuAktion, leseHash, zielIstEingabe } from './steuerung.js';
 import { starteVorfuehren } from './vorfuehren.js';
 import { starteUeben } from './ueben.js';
 
@@ -29,15 +29,23 @@ for (const knopf of document.querySelectorAll('[data-modus]')) {
   knopf.addEventListener('click', () => zeigeModus(knopf.dataset.modus));
 }
 
+function inEingabe(ziel) {
+  return zielIstEingabe(ziel.tagName, Boolean(ziel.closest?.('form')));
+}
+
 document.addEventListener('keydown', (e) => {
   if (aktiverModus !== 'vorfuehren' || e.ctrlKey || e.altKey || e.metaKey) return;
-  // Leertaste auf einem Knopf löst schon dessen Klick aus – nicht doppelt weiterschalten.
-  const inEingabe = e.target.matches('input, textarea, select') || (e.key === ' ' && e.target.matches('button'));
-  const aktion = tasteZuAktion(e.key, inEingabe);
+  const aktion = tasteZuAktion(e.key, inEingabe(e.target));
   if (!aktion) return;
   e.preventDefault();
   if (aktion === 'weiter') vorfuehrung.weiter();
   else vorfuehrung.zurueck();
+});
+
+// Die Leertaste löst einen fokussierten Knopf erst beim Loslassen aus: auch das abfangen,
+// sonst beendet z. B. ein zuvor angeklickter „Vollbild“-Knopf das Vollbild statt weiterzuschalten.
+document.addEventListener('keyup', (e) => {
+  if (aktiverModus === 'vorfuehren' && e.key === ' ' && !inEingabe(e.target)) e.preventDefault();
 });
 
 document.getElementById('neue-aufgabe').addEventListener('click', () => uebung?.neueAufgabe());
