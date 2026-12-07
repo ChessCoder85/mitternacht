@@ -85,8 +85,82 @@ body { background: var(--grund); color: var(--text); font-family: var(--schrift)
 .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 .08em; }
 .frac > .num { padding: 0 .12em .06em; border-bottom: .06em solid currentColor; }
 .frac > .den { padding-top: .06em; }
-.sqrt { display: inline-flex; align-items: flex-end; }
-.sqrt > .sign { font-size: 1.12em; line-height: 1; }
-.sqrt > .rad { border-top: .06em solid currentColor; padding: .04em .1em 0; }
+.sqrt { display: inline-flex; align-items: stretch; vertical-align: bottom; }
+.sqrt > .sign {
+  flex: none; width: .5em; height: auto; margin-right: -.02em; overflow: visible;
+  fill: none; stroke: currentColor; stroke-width: .06em; stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.sqrt > .rad { border-top: .06em solid currentColor; padding: .06em .1em 0; }
 .mark { background: var(--mark); border-radius: .15em; padding: 0 .1em; }
 sub { font-size: .55em; }
+
+/* ---------- Vorführmodus (Entwurf: Artboard „Main“) ---------- */
+.gleichungsleiste {
+  display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;
+  padding: 18px 40px; border-bottom: 1px solid var(--linie);
+}
+.gleichung-gross { font-size: 48px; font-weight: 700; white-space: nowrap; }
+.chips { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.chip { padding: 6px 16px; border-radius: 999px; font-size: 26px; }
+.chip-a { background: var(--a-chip); }
+.chip-b { background: var(--b-chip); }
+.chip-c { background: var(--c-chip); }
+
+.eingabe {
+  display: flex; flex-direction: column; gap: 16px;
+  padding: 20px 40px; background: var(--flaeche); border-bottom: 1px solid var(--linie);
+}
+.eingabe-felder, .eingabe-aktionen { display: flex; gap: 28px; flex-wrap: wrap; align-items: center; }
+.eingabe-aktionen { gap: 12px; }
+.koeff-feld { display: flex; align-items: center; gap: 8px; font-size: 28px; }
+.koeff-feld label { min-width: 52px; }
+.koeff-feld input {
+  width: 96px; height: 56px; padding: 0 12px; border: 2px solid var(--umriss); border-radius: 10px;
+  font: inherit; font-size: 28px; text-align: center; color: var(--text); background: var(--flaeche);
+}
+.knopf-rund { width: 52px; min-height: 52px; padding: 0; font-size: 28px; border-radius: 12px; }
+.eingabe-fehler { margin: 0; min-height: 1.4em; font-size: 19px; font-weight: 700; color: var(--falsch); }
+
+.buehne { flex: 1 1 auto; display: flex; flex-wrap: wrap; gap: 40px; padding: 24px 40px; align-items: flex-start; }
+.schritt-inhalt { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.schritt-nr { font-size: 18px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--gedaempft); }
+.schritt-titel { margin: 0; font-size: 40px; line-height: 1.15; }
+.rechnung {
+  display: grid; grid-template-columns: auto auto 1fr; column-gap: 14px; row-gap: 8px;
+  align-items: center; font-size: 38px; line-height: 1.3;
+}
+.rechnung .frac { line-height: 1.12; }
+.r-links { white-space: nowrap; }
+.r-rechts { white-space: nowrap; min-width: 0; }
+.erklaerung { margin: 0; max-width: 640px; font-size: 21px; line-height: 1.45; color: var(--gedaempft); }
+
+.formelkarte {
+  flex: 1 1 360px; max-width: 400px; display: flex; flex-direction: column; gap: 16px;
+  padding: 24px; background: var(--flaeche); border: 1px solid var(--linie); border-radius: 16px;
+}
+.karte-titel { font-size: 17px; font-weight: 700; color: var(--gedaempft); }
+.karte-formel { font-size: 32px; text-align: center; white-space: nowrap; }
+.karte-text { font-size: 17px; line-height: 1.4; color: var(--gedaempft); }
+
+.fussleiste {
+  display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+  padding: 14px 40px; background: var(--flaeche); border-top: 1px solid var(--linie);
+}
+.fortschritt { display: flex; gap: 14px; flex-wrap: wrap; list-style: none; margin: 0; padding: 0; font-size: 16px; }
+.fortschritt li { display: flex; align-items: center; gap: 7px; color: var(--gedaempft); }
+.fs-kreis {
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  border: 1px solid var(--umriss-dunkel); font-weight: 700;
+}
+.fs-erledigt .fs-kreis { background: var(--erledigt); border-color: var(--erledigt); color: var(--text); }
+.fs-aktuell { color: var(--text) !important; font-weight: 700; }
+.fs-aktuell .fs-kreis { background: var(--text); border-color: var(--text); color: #FFFFFF; }
+.fs-entfaellt { text-decoration: line-through; color: #6B7280 !important; }
+.fs-entfaellt .fs-kreis { border-style: dashed; font-weight: 400; }
+.navigation { display: flex; gap: 12px; }
+
+/* Große Bildschirme und Beamer: alles proportional größer */
+@media (min-width: 1700px) and (min-height: 950px) {
+  .kopf, .modus { zoom: 1.3; }
+}

@@ -19,6 +19,10 @@ function maskiere(s) {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
+// Wurzelhaken als SVG: dehnt sich mit dem Radikanden, der Strich (border-top von .rad) schließt an.
+const WURZEL_HAKEN = '<svg class="sign" aria-hidden="true" focusable="false" viewBox="0 0 10 20" preserveAspectRatio="none">'
+  + '<path d="M0.5 12.5L2.8 11L5.4 19.4L9.9 0.6H10"/></svg>';
+
 export function html(t) {
   if (t == null || t === '') return '';
   if (typeof t === 'string') return maskiere(t);
@@ -27,7 +31,7 @@ export function html(t) {
   if ('bruch' in t) {
     return `<span class="frac"><span class="num">${html(t.bruch[0])}</span><span class="den">${html(t.bruch[1])}</span></span>`;
   }
-  if ('wurzel' in t) return `<span class="sqrt"><span class="sign">√</span><span class="rad">${html(t.wurzel)}</span></span>`;
+  if ('wurzel' in t) return `<span class="sqrt">${WURZEL_HAKEN}<span class="rad">${html(t.wurzel)}</span></span>`;
   if ('mark' in t) return `<span class="mark">${html(t.mark)}</span>`;
   if ('x' in t) return t.x ? `x<sub>${maskiere(t.x)}</sub>` : 'x';
   throw new Error('Unbekannter Term');

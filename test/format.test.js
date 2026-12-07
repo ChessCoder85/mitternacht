@@ -40,7 +40,14 @@ test('Bruch, Wurzel, Index', () => {
   assert.equal(text({ wurzel: '(−3)² − 4' }), '√((−3)² − 4)');
   assert.equal(text({ x: '1,2' }), 'x₁,₂');
   assert.equal(html({ bruch: ['a', 'b'] }), '<span class="frac"><span class="num">a</span><span class="den">b</span></span>');
-  assert.equal(html({ wurzel: 'r' }), '<span class="sqrt"><span class="sign">√</span><span class="rad">r</span></span>');
+  // Wurzelzeichen als dehnbare SVG-Form, damit der Strich immer an den Haken anschließt.
+  assert.equal(
+    html({ wurzel: 'r' }),
+    '<span class="sqrt"><svg class="sign" aria-hidden="true" focusable="false" viewBox="0 0 10 20" preserveAspectRatio="none">'
+      + '<path d="M0.5 12.5L2.8 11L5.4 19.4L9.9 0.6H10"/></svg><span class="rad">r</span></span>',
+  );
+  assert.equal(text({ wurzel: 'r' }), '√r');
+  assert.doesNotMatch(html({ wurzel: 'r' }), /https?:/);
   assert.equal(html(kb('<b>')), '<span class="kb">&lt;b&gt;</span>');
 });
 
