@@ -3,29 +3,33 @@ import { schritte, naechster, vorheriger, SCHRITT_NAMEN } from './schritte.js';
 import { html, text, gleichung } from './format.js';
 import { leseKoeffizienten } from './pruefen.js';
 import { erzeugeAufgabe, schluessel } from './aufgaben.js';
+import { ziffernfeldHtml, verbindeZiffernfeld } from './ziffernfeld.js';
 import { formelKarteHtml, rechnungHtml, chipsHtml, SYMBOL_ZURUECK, SYMBOL_WEITER } from './ansicht.js';
 
 const KOEFFIZIENTEN = ['a', 'b', 'c'];
 
-function eingabeFormularHtml() {
+function eingabeFormularHtml(touch) {
   const feld = (k) => `<div class="koeff-feld">
   <label class="k${k}" for="v-${k}">${k} =</label>
   <button type="button" class="knopf knopf-rund" data-aktion="minus" data-feld="${k}" aria-label="${k} um 1 verkleinern">−</button>
-  <input id="v-${k}" name="${k}" inputmode="numeric" autocomplete="off" size="4">
+  <input id="v-${k}" name="${k}" inputmode="${touch ? 'none' : 'numeric'}" autocomplete="off" size="4">
   <button type="button" class="knopf knopf-rund" data-aktion="plus" data-feld="${k}" aria-label="${k} um 1 vergrößern">+</button>
 </div>`;
   return `<form class="eingabe" hidden aria-label="Gleichung eingeben">
-  <div class="eingabe-felder">${KOEFFIZIENTEN.map(feld).join('')}</div>
-  <div class="eingabe-aktionen">
-    <button type="submit" class="knopf knopf-primaer">Übernehmen</button>
-    <button type="button" class="knopf" data-aktion="zufall">Zufällige Gleichung</button>
-    <button type="button" class="knopf" data-aktion="abbrechen">Abbrechen</button>
+  <div class="eingabe-links">
+    <div class="eingabe-felder">${KOEFFIZIENTEN.map(feld).join('')}</div>
+    <div class="eingabe-aktionen">
+      <button type="submit" class="knopf knopf-primaer">Übernehmen</button>
+      <button type="button" class="knopf" data-aktion="zufall">Zufällige Gleichung</button>
+      <button type="button" class="knopf" data-aktion="abbrechen">Abbrechen</button>
+    </div>
+    <p class="eingabe-fehler" role="alert"></p>
   </div>
-  <p class="eingabe-fehler" role="alert"></p>
+  ${touch ? `<div class="eingabe-ziffernfeld">${ziffernfeldHtml('Übernehmen')}</div>` : ''}
 </form>`;
 }
 
-export function starteVorfuehren(wurzel, { zufall, start } = {}) {
+export function starteVorfuehren(wurzel, { zufall, start, touch = false } = {}) {
   const gesehen = new Set();
   const zustand = { a: 2, b: -3, c: -5, schritt: 1 };
   if (start) Object.assign(zustand, start);
@@ -36,7 +40,7 @@ export function starteVorfuehren(wurzel, { zufall, start } = {}) {
   <div class="gleichung-gross"></div>
   <div class="chips"></div>
 </section>
-${eingabeFormularHtml()}
+${eingabeFormularHtml(touch)}
 <div class="buehne">
   <div class="schritt-inhalt" aria-live="polite"></div>
   <aside class="formelkarte" aria-label="Die Formel"></aside>
@@ -52,6 +56,27 @@ ${eingabeFormularHtml()}
   const $ = (sel) => wurzel.querySelector(sel);
   const formular = $('.eingabe');
   const fehler = $('.eingabe-fehler');
+  // Touch: aktives Koeffizientenfeld merken; beim Antippen ist der alte Wert markiert und wird ersetzt.
+  let aktivesKoeffFeld = null;
+  function markiereKoeffFeld(input) {
+    aktivesKoeffFeld = input;
+    for (const k of KOEFFIZIENTEN) formular.elements[k].classList.toggle('ist-aktiv', formular.elements[k] === input);
+  }
+  formular.addEventListener('pointerdown', (e) => {
+    if (e.target.tagName === 'INPUT') markiereKoeffFeld(e.target);
+  });
+  formular.addEventListener('focusin', (e) => {
+    if (e.target.tagName !== 'INPUT') return;
+    markiereKoeffFeld(e.target);
+    e.target.setSelectionRange(0, e.target.value.length);
+  });
+  const koeffTastatur = formular.querySelector('.ziffernfeld');
+  if (koeffTastatur) {
+    verbindeZiffernfeld(koeffTastatur, {
+      aktivesFeld: () => aktivesKoeffFeld,
+      beiAktion: () => formular.querySelector('button[type="submit"]').click(),
+    });
+  }
 
   function zeichne() {
     const { a, b, c } = zustand;
@@ -114,8 +139,9 @@ ${rechnungHtml(s.zeilen)}
     fehler.textContent = '';
     formular.hidden = false;
     zeichne();
+    markiereKoeffFeld(formular.elements.a);
     formular.elements.a.focus();
-    formular.elements.a.select();
+    formular.elements.a.setSelectionRange(0, formular.elements.a.value.length);
   }
 
   wurzel.addEventListener('click', (e) => {

@@ -113,9 +113,11 @@ sub { font-size: .55em; }
 .chip-c { background: var(--c-chip); }
 
 .eingabe {
-  display: flex; flex-direction: column; gap: 16px;
+  display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px 40px;
   padding: 20px 40px; background: var(--flaeche); border-bottom: 1px solid var(--linie);
 }
+.eingabe-links { display: flex; flex-direction: column; gap: 16px; }
+.eingabe-ziffernfeld { flex: 0 1 340px; }
 .eingabe-felder, .eingabe-aktionen { display: flex; gap: 28px; flex-wrap: wrap; align-items: center; }
 .eingabe-aktionen { gap: 12px; }
 .koeff-feld { display: flex; align-items: center; gap: 8px; font-size: 28px; }
@@ -254,3 +256,42 @@ sub { font-size: .55em; }
 .rw-gruppe { white-space: nowrap; }
 .rw-entfaellt { color: var(--gedaempft); }
 .rw-entfaellt .rw-nr { color: var(--gedaempft); }
+
+/* ---------- Touch-Geräte (iPad): Ziffernfeld, aktives Feld, kompaktere Spalten ---------- */
+.ziffernfeld {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+  -webkit-user-select: none; user-select: none;
+}
+.taste {
+  min-height: 56px; border: 1px solid var(--umriss); border-radius: 12px; background: var(--flaeche);
+  color: var(--text); font: inherit; font-size: 26px; font-weight: 700; cursor: pointer;
+}
+.taste[data-taste="⌫"], .taste[data-taste="−"], .taste[data-taste=","] { background: var(--reiter); }
+.taste:active { background: var(--erledigt); }
+.taste-breit, .taste-aktion { grid-column: span 2; }
+.taste-aktion { background: var(--text); border-color: var(--text); color: #FFFFFF; font-size: 20px; }
+.taste-aktion:active { background: #3A3D45; }
+.ziffernfeld-karte { padding: 14px; }
+.touch .felder-gitter input.ist-aktiv, .touch .koeff-feld input.ist-aktiv { outline: 3px solid var(--a); outline-offset: 2px; }
+.touch .schritt-karte { flex-basis: 520px; }
+.touch .felder-gitter { grid-template-columns: 150px 150px minmax(0, 1fr); }
+.touch .felder-gitter input { width: 150px; }
+.touch .seitenleiste { flex-basis: 300px; }
+.touch .seitenleiste .karte-text { display: none; }
+.touch .eingabe-felder { flex-direction: column; align-items: flex-start; gap: 10px; }
+.touch .eingabe-ziffernfeld { flex: 0 1 320px; }
+
+/* Niedrige Bildschirme (iPad quer mit Safari-Leisten, Laptop ohne Vollbild): Übungsmodus kompakter */
+@media (max-height: 720px) {
+  .aufgabenleiste { padding-top: 10px; padding-bottom: 10px; }
+  .aufgabe-gleichung { font-size: 34px; }
+  .uebungsflaeche { padding-top: 16px; padding-bottom: 16px; gap: 24px; }
+  .schritt-karte { padding: 18px 24px; gap: 10px; }
+  .ueben-titel { font-size: 26px; }
+  .vorgabe { font-size: 21px; }
+  .felder-gitter { row-gap: 8px; }
+  .felder-gitter input { height: 52px; }
+  .hinweis { padding: 10px 14px; }
+  .hinweis-text { font-size: 18px; }
+  .taste { min-height: 52px; }
+}

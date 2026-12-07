@@ -4,6 +4,7 @@ import { loese } from './rechnen.js';
 import { html, text, gleichung, menge, zahl, ka, kb, kc, MAL, MINUS, INDEX_12 } from './format.js';
 import { pruefeFelder, pruefeWahl, sollEingaben } from './pruefen.js';
 import { erzeugeAufgabe, schluessel } from './aufgaben.js';
+import { ziffernfeldHtml, verbindeZiffernfeld } from './ziffernfeld.js';
 import { formelKarteHtml, rechnungHtml, rechenwegGruppen, kurzfassung, SYMBOL_RICHTIG, SYMBOL_FALSCH, SYMBOL_HINWEIS, SYMBOL_GESCHAFFT } from './ansicht.js';
 
 const WARTEZEIT_MS = 600;
@@ -32,7 +33,7 @@ function vorgabe(s, l) {
   return [bruch, '   mit   ', koeffizientenText(l), `, D = ${zahl(l.D)}.${gerundet}`];
 }
 
-export function starteUeben(wurzel, { zufall }) {
+export function starteUeben(wurzel, { zufall, touch = false }) {
   const gesehen = new Set();
   let aufgabe;
   let liste;
@@ -70,7 +71,9 @@ export function starteUeben(wurzel, { zufall }) {
       .filter((x) => erledigt.has(x.nr) || (x.entfaellt && erledigt.has(4)))
       .map((x) => `<div class="bisher-zeile"><span class="bisher-nr">${x.nr}</span><span>${html(kurzfassung(x, l))}</span></div>`)
       .join('');
+    const tastatur = touch && s.abfrage.typ === 'felder' ? `<div class="karte ziffernfeld-karte">${ziffernfeldHtml('Prüfen')}</div>` : '';
     return `<aside class="seitenleiste">
+  ${tastatur}
   <div class="karte formelkarte-klein" aria-label="Die Formel">${formelKarteHtml(s.markierung)}</div>
   ${zeilen ? `<div class="karte bisher"><div class="karte-titel">Bisher</div>${zeilen}</div>` : ''}
 </aside>`;
@@ -118,7 +121,7 @@ export function starteUeben(wurzel, { zufall }) {
     const zeilen = s.abfrage.felder
       .map(
         (f) => `<label for="u-${f.id}" class="feld-label">${html(f.label)} =</label>
-<input id="u-${f.id}" name="${f.id}" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="u-${f.id}-status">
+<input id="u-${f.id}" name="${f.id}" inputmode="${touch ? 'none' : 'text'}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="u-${f.id}-status">
 <span class="feld-status" id="u-${f.id}-status"></span>`,
       )
       .join('');
@@ -133,6 +136,24 @@ ${hinweisHtml()}
 </form>
 ${seitenleisteHtml(s)}`;
     const karte = flaeche.querySelector('form');
+    // Auf Touch-Geräten schreibt das Ziffernfeld ins zuletzt angetippte Feld (sichtbar markiert).
+    let aktiv = null;
+    function aktiviere(input) {
+      aktiv = input;
+      for (const f of s.abfrage.felder) karte.elements[f.id].classList.toggle('ist-aktiv', karte.elements[f.id] === input);
+    }
+    for (const art of ['focusin', 'pointerdown']) {
+      karte.addEventListener(art, (e) => {
+        if (e.target.tagName === 'INPUT') aktiviere(e.target);
+      });
+    }
+    const tastatur = flaeche.querySelector('.ziffernfeld');
+    if (tastatur) {
+      verbindeZiffernfeld(tastatur, {
+        aktivesFeld: () => aktiv,
+        beiAktion: () => karte.querySelector('button[type="submit"]').click(),
+      });
+    }
 
     function setzeStatus(id, status, folgeText) {
       const input = karte.elements[id];
@@ -166,6 +187,7 @@ ${seitenleisteHtml(s)}`;
       zeigeHinweis(karte, ergebnis.hinweis);
       if (Object.values(ergebnis.felder).includes('falsch')) zaehleFehlversuch(karte);
       const erstesOffenes = s.abfrage.felder.find((f) => ergebnis.felder[f.id] !== 'richtig');
+      aktiviere(karte.elements[erstesOffenes.id]);
       karte.elements[erstesOffenes.id].focus();
     });
 
@@ -179,6 +201,7 @@ ${seitenleisteHtml(s)}`;
       karte.querySelector('button[type="submit"]').focus();
     });
 
+    aktiviere(karte.elements[s.abfrage.felder[0].id]);
     karte.elements[s.abfrage.felder[0].id].focus();
   }
 

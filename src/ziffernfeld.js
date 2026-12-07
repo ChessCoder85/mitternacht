@@ -32,3 +32,25 @@ export function ziffernfeldHtml(aktionText) {
   ).join('');
   return `<div class="ziffernfeld" role="group" aria-label="Ziffernfeld">${tasten}<button type="button" class="taste taste-aktion" data-taste="aktion">${html(aktionText)}</button></div>`;
 }
+
+// Verbindet ein gerendertes Ziffernfeld mit dem jeweils aktiven Eingabefeld.
+// Ist der ganze Inhalt markiert (z. B. beim Öffnen von „Gleichung ändern“), ersetzt die erste Taste ihn.
+export function verbindeZiffernfeld(tastatur, { aktivesFeld, beiAktion }) {
+  // Fokus im Eingabefeld lassen; der Klick kommt trotzdem an.
+  tastatur.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('[data-taste]')) e.preventDefault();
+  });
+  tastatur.addEventListener('click', (e) => {
+    const knopf = e.target.closest('[data-taste]');
+    if (!knopf || knopf.disabled) return;
+    if (knopf.dataset.taste === 'aktion') {
+      beiAktion();
+      return;
+    }
+    const feld = aktivesFeld();
+    if (!feld || feld.disabled) return;
+    const allesMarkiert = feld.value !== '' && feld.selectionStart === 0 && feld.selectionEnd === feld.value.length;
+    feld.value = tippe(allesMarkiert ? '' : feld.value, knopf.dataset.taste);
+    feld.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+}

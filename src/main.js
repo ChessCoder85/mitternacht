@@ -4,11 +4,15 @@ import { starteVorfuehren } from './vorfuehren.js';
 import { starteUeben } from './ueben.js';
 
 const startHash = leseHash(location.hash);
+// Touch-Geräte (iPad): Ziffernfeld statt Systemtastatur, Wischen im Vorführmodus.
+const touch = window.matchMedia?.('(pointer: coarse)').matches ?? false;
+document.documentElement.classList.toggle('touch', touch);
 let aktiverModus = 'vorfuehren';
 let uebung = null;
 
 const vorfuehrung = starteVorfuehren(document.getElementById('vorfuehren'), {
   zufall: Math.random,
+  touch,
   start: startHash?.modus === 'vorfuehren' ? startHash : undefined,
 });
 
@@ -22,7 +26,7 @@ function zeigeModus(modus) {
   document.getElementById('vollbild').hidden = modus !== 'vorfuehren';
   document.getElementById('neue-aufgabe').hidden = modus !== 'ueben';
   // Übungsmodus erst beim ersten Öffnen starten, damit der Fokus im sichtbaren Feld landet.
-  if (modus === 'ueben' && !uebung) uebung = starteUeben(document.getElementById('ueben'), { zufall: Math.random });
+  if (modus === 'ueben' && !uebung) uebung = starteUeben(document.getElementById('ueben'), { zufall: Math.random, touch });
 }
 
 for (const knopf of document.querySelectorAll('[data-modus]')) {
