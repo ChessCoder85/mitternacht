@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mitternachtsformel</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="app">
+  <header class="kopf">
+    <div class="wortmarke">Mitternachtsformel</div>
+    <nav class="reiter" aria-label="Modus">
+      <button type="button" data-modus="vorfuehren" aria-pressed="true">Vorführen</button>
+      <button type="button" data-modus="ueben" aria-pressed="false">Üben</button>
+    </nav>
+    <div class="kopf-aktion">
+      <button type="button" class="knopf" id="vollbild">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        <span>Vollbild</span>
+      </button>
+      <button type="button" class="knopf" id="neue-aufgabe" hidden>Neue Aufgabe</button>
+    </div>
+  </header>
+  <main class="modi">
+    <section id="vorfuehren" class="modus" aria-label="Vorführmodus"></section>
+    <section id="ueben" class="modus" aria-label="Übungsmodus" hidden></section>
+  </main>
+</div>
+<script type="module" src="main.js"></script>
+</body>
+</html>

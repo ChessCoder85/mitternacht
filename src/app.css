@@ -1,0 +1,92 @@
+/* Atkinson Hyperlegible (SIL Open Font License, siehe fonts/OFL.txt) – wird beim Build eingebettet. */
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('fonts/AtkinsonHyperlegible-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('fonts/AtkinsonHyperlegible-Bold.woff2') format('woff2');
+}
+
+:root {
+  --grund: #FAFAF7;
+  --flaeche: #FFFFFF;
+  --linie: #DEDBD3;
+  --linie-hell: #EEEBE4;
+  --text: #15171C;
+  --gedaempft: #545B67;
+  --a: #1D4ED8;
+  --a-chip: #E8EEFD;
+  --b: #B45309;
+  --b-chip: #FBEFE3;
+  --c: #7C3AED;
+  --c-chip: #F1EAFE;
+  --mark: #FFF1B8;
+  --richtig: #15803D;
+  --richtig-flaeche: #EDF7F0;
+  --richtig-rand: #9FD1B1;
+  --falsch: #B42318;
+  --falsch-flaeche: #FEF3F2;
+  --hinweis-flaeche: #FFF8E6;
+  --hinweis-rand: #E9C46A;
+  --hinweis-symbol: #8A5A00;
+  --reiter: #EFEDE7;
+  --erledigt: #D9D6CE;
+  --umriss: #C9C5BB;
+  --umriss-dunkel: #A8A398;
+  --schrift: 'Atkinson Hyperlegible', system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body { background: var(--grund); color: var(--text); font-family: var(--schrift); }
+
+.app { min-height: 100vh; display: flex; flex-direction: column; }
+
+/* Kopfzeile */
+.kopf {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  padding: 10px 40px; background: var(--flaeche); border-bottom: 1px solid var(--linie);
+}
+.wortmarke { font-size: 22px; font-weight: 700; }
+.reiter { display: flex; gap: 4px; padding: 4px; background: var(--reiter); border-radius: 12px; }
+.reiter button {
+  min-height: 44px; padding: 0 22px; border: 0; border-radius: 9px;
+  background: transparent; color: var(--text); font: inherit; font-size: 18px; cursor: pointer;
+}
+.reiter button[aria-pressed="true"] { background: var(--text); color: #FFFFFF; font-weight: 700; }
+
+/* Knöpfe */
+.knopf {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 0 16px; border: 1px solid var(--umriss); border-radius: 10px;
+  background: var(--flaeche); color: var(--text); font: inherit; font-size: 17px; cursor: pointer;
+}
+.knopf-gross { min-height: 52px; padding: 0 20px; border-radius: 12px; font-size: 19px; }
+.knopf-primaer { background: var(--text); border-color: var(--text); color: #FFFFFF; font-weight: 700; }
+.knopf:disabled { opacity: .45; cursor: default; }
+.knopf:focus-visible, .reiter button:focus-visible, input:focus-visible {
+  outline: 3px solid var(--a); outline-offset: 2px;
+}
+
+.modi, .modus { flex: 1 1 auto; display: flex; flex-direction: column; }
+
+/* Formel-Bausteine */
+.ka { color: var(--a); font-weight: 700; }
+.kb { color: var(--b); font-weight: 700; }
+.kc { color: var(--c); font-weight: 700; }
+.frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 .08em; }
+.frac > .num { padding: 0 .12em .06em; border-bottom: .06em solid currentColor; }
+.frac > .den { padding-top: .06em; }
+.sqrt { display: inline-flex; align-items: flex-end; }
+.sqrt > .sign { font-size: 1.12em; line-height: 1; }
+.sqrt > .rad { border-top: .06em solid currentColor; padding: .04em .1em 0; }
+.mark { background: var(--mark); border-radius: .15em; padding: 0 .1em; }
+sub { font-size: .55em; }
