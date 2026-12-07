@@ -7,12 +7,16 @@ Eine kleine Lern-App zur Mitternachtsformel
 für den Unterricht an der Realschule. Sie zeigt den Rechenweg in sechs Schritten:
 a, b, c ablesen → einsetzen → Diskriminante → Anzahl der Lösungen → x berechnen → Lösungsmenge.
 
-Die ganze App steckt in **einer Datei**: `dist/mitternacht.html`. Sie läuft offline, ohne
-Installation und ohne Konto, und lädt nichts aus dem Internet.
+Die ganze App steckt in **einer Datei**: `dist/mitternacht.html`. Sie läuft ohne Installation
+und ohne Konto und lädt nichts aus dem Internet nach.
+
+**Link für alle Geräte (auch iPad):** https://chesscoder85.github.io/mitternacht/
 
 ## 1. Öffnen
 
-Doppelklick auf `dist/mitternacht.html`. Die Datei öffnet sich im Browser.
+- **Im Browser:** den Link oben öffnen.
+- **Am PC oder Laptop auch ohne Internet:** Doppelklick auf `dist/mitternacht.html`. Die Datei
+  öffnet sich im Browser.
 
 Wenn Firefox auf Ubuntu als Snap installiert ist (Standard bei Ubuntu 22.04), darf er nur Dateien
 in deinem persönlichen Ordner öffnen, zum Beispiel unter „Dokumente“, aber nicht in versteckten
@@ -35,7 +39,7 @@ persönlichen Ordner.
 - Ein Bildschirm ab etwa 1700 × 950 Pixeln, zum Beispiel ein Beamer mit Full HD im Vollbild,
   vergrößert alles automatisch.
 
-## 3. Üben (Schülerinnen und Schüler am PC)
+## 3. Üben (Schülerinnen und Schüler am PC oder iPad)
 
 - Oben auf **Üben** stellen. Die App stellt eine Zufallsaufgabe. In einer Sitzung kommt keine Aufgabe
   doppelt vor.
@@ -54,16 +58,35 @@ persönlichen Ordner.
 - Am Ende stehen die Lösungsmenge und der ganze Rechenweg. **Neue Aufgabe** startet die nächste.
 - Es werden keine Ergebnisse gespeichert oder verschickt.
 
-## 4. Weitergeben
+## 4. Auf dem iPad
 
-Die Datei kann per USB-Stick, E-Mail oder Lernplattform an PCs und Laptops verteilt werden.
-Getestet ist sie mit Firefox unter Ubuntu. Sie nutzt nur Standardtechnik, die auch aktuelle
-Versionen von Chrome und Edge beherrschen; dort vor dem Einsatz einmal durchklicken.
+Auf iPads läuft die App nur über den Link, nicht als Datei (die Dateivorschau führt kein
+JavaScript aus). Gebraucht wird iPadOS 15 oder neuer und WLAN.
 
-Auf **iPads** läuft sie nicht als lokale Datei, weil die Dateivorschau dort kein JavaScript ausführt.
-Dafür müsste die Datei im Netz liegen (siehe unten, „Für Entwickler“).
+- **Öffnen:** https://chesscoder85.github.io/mitternacht/ in Safari öffnen.
+- **Wie eine App starten:** In Safari auf das Teilen-Symbol (Quadrat mit Pfeil) tippen, dann
+  **Zum Home-Bildschirm**. Das Symbol „Mitternacht“ öffnet die App danach ohne Safari-Leisten.
+  Alternativ ein Lesezeichen setzen.
+- **Üben:** Die App zeigt ein eigenes **Ziffernfeld** mit Minus, Komma und Löschen; die
+  iPad-Tastatur bleibt zu und verdeckt nichts. Die Ziffern landen im zuletzt angetippten Feld
+  (blau umrandet). Mit angeschlossener Tastatur geht auch normales Tippen.
+- **Vorführen (AirPlay an den Beamer):** **Nach links wischen** geht einen Schritt weiter,
+  **nach rechts wischen** zurück. Die Knöpfe Weiter/Zurück funktionieren ebenso. Den
+  Vollbild-Knopf zeigt die App nur, wenn der Browser Vollbild kann; auf dem iPad startet die
+  App vom Home-Bildschirm ohnehin ohne Leisten.
+- **Datenschutz:** Die Seite liegt bei GitHub. GitHub speichert beim Aufruf, wie jeder Webserver,
+  die IP-Adresse. Die App selbst speichert und verschickt nichts. Ob das so eingesetzt werden darf,
+  klärt die Schule (Datenschutzbeauftragte/r).
 
-## 5. Für Entwickler
+## 5. Weitergeben
+
+Am einfachsten den Link weitergeben. Die Datei kann außerdem per USB-Stick, E-Mail oder
+Lernplattform an PCs und Laptops verteilt werden. Getestet ist sie mit Firefox unter Ubuntu und
+(mit simulierter Touch-Bedienung) in iPad-Größen. Sie nutzt nur Standardtechnik, die auch
+aktuelle Versionen von Chrome, Edge und Safari beherrschen; dort vor dem Einsatz einmal
+durchklicken.
+
+## 6. Für Entwickler
 
 Voraussetzung: Node.js 22. Es gibt keine Abhängigkeiten, `npm install` ist nicht nötig.
 
@@ -80,10 +103,13 @@ npm run dev      # Entwicklungsserver: http://localhost:8000 (python3 nötig)
   bricht mit einer Meldung ab, wenn das verletzt ist.
 - Rechnen, Schreibweise, Prüfung und Aufgaben sind reine Module ohne DOM und vollständig getestet.
   Die Schreibweise (Komma, Minuszeichen, x₁,₂ …) steht zentral in `src/format.js`.
-- Zum Veröffentlichen im Netz reicht es, `dist/mitternacht.html` auf einen beliebigen Webspace zu
-  legen.
+- **Veröffentlichen:** Jeder Push auf `master` startet `.github/workflows/pages.yml`: Tests,
+  Build, dann wird `dist/mitternacht.html` als `index.html` auf GitHub Pages gestellt. Alternativ
+  reicht es, die Datei auf einen beliebigen Webspace zu legen.
+- Auf Touch-Geräten (`(pointer: coarse)`) zeigt die App das Ziffernfeld (`src/ziffernfeld.js`)
+  und reagiert auf Wischen (`wischZuAktion` in `src/steuerung.js`).
 
-## 6. Lizenz der Schrift
+## 7. Lizenz der Schrift
 
 Die App nutzt die Schrift **Atkinson Hyperlegible** (Copyright 2020 Braille Institute of America,
 Inc.) unter der SIL Open Font License 1.1. Der Lizenztext liegt in `src/fonts/OFL.txt`.
