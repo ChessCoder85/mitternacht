@@ -24,3 +24,15 @@ export function leseHash(hash) {
 export function zielIstEingabe(tagName, imFormular) {
   return imFormular || ['INPUT', 'TEXTAREA', 'SELECT'].includes(tagName);
 }
+
+const WISCH_MINDESTWEG = 60;
+
+// Waagrechtes Wischen blättert; eher senkrechte Bewegungen sind Scrollen und zählen nicht.
+export function wischZuAktion(dx, dy) {
+  if (Math.abs(dx) < WISCH_MINDESTWEG || Math.abs(dx) <= 2 * Math.abs(dy)) return null;
+  return dx < 0 ? 'weiter' : 'zurueck';
+}
+
+export function vollbildMoeglich(doc) {
+  return Boolean(doc.fullscreenEnabled || doc.webkitFullscreenEnabled);
+}

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { tasteZuAktion, leseHash, zielIstEingabe } from '../src/steuerung.js';
+import { tasteZuAktion, leseHash, zielIstEingabe, wischZuAktion, vollbildMoeglich } from '../src/steuerung.js';
 
 test('Tasten und Fernbedienung', () => {
   for (const t of ['ArrowRight', 'ArrowDown', 'PageDown', ' ']) assert.equal(tasteZuAktion(t, false), 'weiter', t);
@@ -29,4 +29,17 @@ test('Leertaste auf einem angeklickten Knopf schaltet weiter, nur Formulare beha
   assert.equal(zielIstEingabe('SELECT', false), true);
   assert.equal(zielIstEingabe('BUTTON', true), true);
   assert.equal(tasteZuAktion(' ', zielIstEingabe('BUTTON', false)), 'weiter');
+});
+
+test('Wischen', () => {
+  assert.equal(wischZuAktion(-80, 10), 'weiter');
+  assert.equal(wischZuAktion(80, -10), 'zurueck');
+  assert.equal(wischZuAktion(-50, 0), null); // zu kurz
+  assert.equal(wischZuAktion(-80, 60), null); // eher senkrecht (Scrollen)
+});
+
+test('Vollbild nur, wo möglich', () => {
+  assert.equal(vollbildMoeglich({ fullscreenEnabled: true }), true);
+  assert.equal(vollbildMoeglich({ webkitFullscreenEnabled: true }), true);
+  assert.equal(vollbildMoeglich({}), false);
 });

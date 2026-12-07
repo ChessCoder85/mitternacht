@@ -1,5 +1,5 @@
 // Einstieg: Moduswechsel, Tastatur, Vollbild und Startadresse.
-import { tasteZuAktion, leseHash, zielIstEingabe } from './steuerung.js';
+import { tasteZuAktion, leseHash, zielIstEingabe, wischZuAktion, vollbildMoeglich } from './steuerung.js';
 import { starteVorfuehren } from './vorfuehren.js';
 import { starteUeben } from './ueben.js';
 
@@ -9,6 +9,7 @@ const touch = window.matchMedia?.('(pointer: coarse)').matches ?? false;
 document.documentElement.classList.toggle('touch', touch);
 let aktiverModus = 'vorfuehren';
 let uebung = null;
+const kannVollbild = vollbildMoeglich(document);
 
 const vorfuehrung = starteVorfuehren(document.getElementById('vorfuehren'), {
   zufall: Math.random,
@@ -23,7 +24,7 @@ function zeigeModus(modus) {
   }
   document.getElementById('vorfuehren').hidden = modus !== 'vorfuehren';
   document.getElementById('ueben').hidden = modus !== 'ueben';
-  document.getElementById('vollbild').hidden = modus !== 'vorfuehren';
+  document.getElementById('vollbild').hidden = modus !== 'vorfuehren' || !kannVollbild;
   document.getElementById('neue-aufgabe').hidden = modus !== 'ueben';
   // Übungsmodus erst beim ersten Öffnen starten, damit der Fokus im sichtbaren Feld landet.
   if (modus === 'ueben' && !uebung) uebung = starteUeben(document.getElementById('ueben'), { zufall: Math.random, touch });
@@ -54,13 +55,35 @@ document.addEventListener('keyup', (e) => {
 
 document.getElementById('neue-aufgabe').addEventListener('click', () => uebung?.neueAufgabe());
 
+// Vollbild: Standard-API, auf älteren iPads mit webkit-Präfix.
 const vollbildKnopf = document.getElementById('vollbild');
+const vollbildElement = () => document.fullscreenElement ?? document.webkitFullscreenElement ?? null;
 vollbildKnopf.addEventListener('click', () => {
-  if (document.fullscreenElement) document.exitFullscreen();
-  else document.documentElement.requestFullscreen?.();
+  const wurzel = document.documentElement;
+  if (vollbildElement()) (document.exitFullscreen ?? document.webkitExitFullscreen)?.call(document);
+  else (wurzel.requestFullscreen ?? wurzel.webkitRequestFullscreen)?.call(wurzel);
 });
-document.addEventListener('fullscreenchange', () => {
-  vollbildKnopf.querySelector('span').textContent = document.fullscreenElement ? 'Vollbild beenden' : 'Vollbild';
+for (const art of ['fullscreenchange', 'webkitfullscreenchange']) {
+  document.addEventListener(art, () => {
+    vollbildKnopf.querySelector('span').textContent = vollbildElement() ? 'Vollbild beenden' : 'Vollbild';
+  });
+}
+
+// Wischen auf der Bühne des Vorführmodus (iPad): nach links weiter, nach rechts zurück.
+const buehne = document.querySelector('#vorfuehren .buehne');
+let wischStart = null;
+buehne.addEventListener('pointerdown', (e) => {
+  wischStart = e.pointerType === 'touch' ? { x: e.clientX, y: e.clientY } : null;
+});
+buehne.addEventListener('pointercancel', () => {
+  wischStart = null;
+});
+buehne.addEventListener('pointerup', (e) => {
+  if (!wischStart) return;
+  const aktion = wischZuAktion(e.clientX - wischStart.x, e.clientY - wischStart.y);
+  wischStart = null;
+  if (aktion === 'weiter') vorfuehrung.weiter();
+  else if (aktion === 'zurueck') vorfuehrung.zurueck();
 });
 
 zeigeModus(startHash?.modus ?? 'vorfuehren');

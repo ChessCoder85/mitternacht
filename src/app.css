@@ -49,7 +49,9 @@
 html, body { margin: 0; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* Kein Doppeltipp-Zoom und keine Tipp-Verzögerung auf Tablets */
-button, input, .buehne { touch-action: manipulation; }
+button, input { touch-action: manipulation; }
+/* Bühne: senkrecht scrollen erlaubt, waagrechte Bewegungen gehören dem Wischen */
+.buehne { touch-action: pan-y; }
 button { -webkit-tap-highlight-color: transparent; }
 body { background: var(--grund); color: var(--text); font-family: var(--schrift); }
 
@@ -294,4 +296,24 @@ sub { font-size: .55em; }
   .hinweis { padding: 10px 14px; }
   .hinweis-text { font-size: 18px; }
   .taste { min-height: 52px; }
+}
+
+/* ---------- Vorführmodus auf iPad-Formaten ---------- */
+@media (max-width: 1100px) {
+  .buehne { gap: 28px; }
+  .formelkarte { flex: 0 1 300px; padding: 18px; gap: 12px; }
+  .karte-formel { font-size: 26px; }
+  .schritt-inhalt { flex-basis: 520px; }
+}
+@media (max-height: 720px) {
+  .gleichungsleiste { padding-top: 10px; padding-bottom: 10px; }
+  .gleichung-gross { font-size: 40px; }
+  .chip { font-size: 22px; padding: 4px 14px; }
+  .buehne { padding-top: 16px; padding-bottom: 16px; }
+  .schritt-inhalt { gap: 12px; }
+  .schritt-nr { font-size: 16px; }
+  .schritt-titel { font-size: 32px; }
+  .rechnung { font-size: 32px; row-gap: 6px; }
+  .erklaerung { font-size: 19px; }
+  .fussleiste { padding-top: 10px; padding-bottom: 10px; }
 }
