@@ -1,0 +1,10 @@
+{
+  "name": "mitternacht",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "build": "node build.mjs",
+    "dev": "python3 -m http.server 8000 -d src"
+  }
+}
