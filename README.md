@@ -41,7 +41,10 @@ persönlichen Ordner.
   doppelt vor.
 - Jeder Schritt wird einzeln eingegeben und mit **Prüfen** (oder Enter) kontrolliert.
   - Minus geht als „-“ oder „−“, Komma als „,“ oder „.“.
-  - Gerundete Ergebnisse auf zwei Nachkommastellen; eine Abweichung um 0,01 gilt noch als richtig.
+  - Nicht aufgehende Ergebnisse müssen richtig auf zwei Nachkommastellen gerundet sein:
+    √17 = 4,123… wird zu 4,12, aber −2,618… zu −2,62 (abgeschnitten −2,61 gilt nicht). Genauere
+    Werte wie 4,123 gelten auch. Wer mit dem gerundeten √D weiterrechnet, darf dadurch bei x
+    um 0,01 abweichen.
   - Bei x₁ und x₂ ist die Reihenfolge egal.
 - Bei typischen Fehlern gibt die App einen gezielten Tipp, zum Beispiel zu (−3)² oder zum Vorzeichen
   von 4ac. Folgefehler werden als solche gekennzeichnet: „stimmt, sobald b² stimmt“.

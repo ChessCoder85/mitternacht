@@ -1,5 +1,5 @@
 // Die sechs Schritte als Daten – gemeinsam für Vorführ- und Übungsmodus, ohne DOM.
-import { loese, istAbbrechend } from './rechnen.js';
+import { loese, istAbbrechend, runde2 } from './rechnen.js';
 import { MINUS, MAL, FOLGT, INDEX_12, zahl, klammer, ka, kb, kc, gleichOderUngefaehr, menge } from './format.js';
 
 export const SCHRITT_NAMEN = ['Ablesen', 'Einsetzen', 'Diskriminante', 'Anzahl', 'x berechnen', 'Lösungsmenge'];
@@ -16,8 +16,10 @@ function neueZeile(links, rel, rechts) {
   return { links, rel, rechts };
 }
 
+// Abbrechende Werte exakt; sonst gilt nur der korrekt gerundete Wert (oder ein genauerer):
+// Abstand ≤ 0,005 trifft bei zwei Nachkommastellen genau die richtige Rundung.
 function toleranzFuer(z) {
-  return z.bruch && istAbbrechend(z.bruch.n) ? 0 : 0.01;
+  return z.bruch && istAbbrechend(z.bruch.n) ? 0 : 0.005;
 }
 
 function schritt(nr, felder) {
@@ -111,6 +113,9 @@ export function schritte(a, b, c) {
     });
   } else {
     const wurzelWert = l.wurzel.bruch ? zahl(l.wurzel.wert) : { wurzel: zahl(l.D) };
+    // Zweiter erlaubter Rechenweg: mit dem auf zwei Stellen gerundeten √D weiterrechnen.
+    const ueberGerundet = (vz) =>
+      l.wurzel.bruch ? undefined : runde2((-b + vz * runde2(l.wurzel.wert)) / (2 * a));
     const xZeile = (index, op, z) =>
       neueZeile({ x: index }, '=', [{ bruch: [[zahl(-b), op, wurzelWert], zahl(2 * a)] }, ' ', gleichOderUngefaehr(z)]);
     s5 = schritt(5, {
@@ -126,8 +131,8 @@ export function schritte(a, b, c) {
         typ: 'felder',
         felder: [
           { id: 'wurzelD', label: { wurzel: 'D' }, soll: l.wurzel.wert, toleranz: toleranzFuer(l.wurzel) },
-          { id: 'x1', label: { x: '1' }, soll: l.x1.wert, toleranz: toleranzFuer(l.x1) },
-          { id: 'x2', label: { x: '2' }, soll: l.x2.wert, toleranz: toleranzFuer(l.x2) },
+          { id: 'x1', label: { x: '1' }, soll: l.x1.wert, toleranz: toleranzFuer(l.x1), auchRichtig: ueberGerundet(1) },
+          { id: 'x2', label: { x: '2' }, soll: l.x2.wert, toleranz: toleranzFuer(l.x2), auchRichtig: ueberGerundet(-1) },
         ],
       },
     });

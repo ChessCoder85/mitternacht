@@ -78,9 +78,9 @@ Sie wird zentral in `format.js` umgesetzt. Die Konstanten dort sind so gehalten,
 - **Lösungsmenge mit gerundeten Werten:** L = {−0,28; 1,78}, dahinter klein „(gerundet)“. Die Werte sind aufsteigend sortiert.
 
 ### Prüfung im Übungsmodus
-- **Eingabe:** akzeptiert „-“, „−“ und „–“ als Minus sowie „,“ und „.“ als Komma. Leerzeichen werden ignoriert. Ein leeres oder unlesbares Feld ergibt „Bitte eine Zahl eingeben“.
+- **Eingabe:** akzeptiert „-“, „−“ und „–“ als Minus sowie „,“ und „.“ als Komma. Leerzeichen werden ignoriert. Ein leeres Feld ergibt „Bitte eine Zahl eingeben“, ein unlesbares (z. B. „1/2“) „keine Zahl“ mit dem Hinweis „Das ist keine Zahl. Schreibe zum Beispiel −2,5.“
 - **Ganzzahlige und abbrechende Werte** müssen exakt stimmen.
-- **Gerundete Werte** (√D, x₁, x₂, wenn irrational) gelten als richtig, wenn sie höchstens 0,01 vom exakten Wert abweichen. Das deckt den Rechenweg mit gerundetem √D ab: Der Rundungsfehler von √D ist höchstens 0,005 und wird durch |2a| ≥ 2 geteilt.
+- **Gerundete Werte** (√D, x₁, x₂, wenn irrational) gelten nur, wenn sie korrekt auf zwei Nachkommastellen gerundet sind oder genauer: Abstand zum exakten Wert höchstens 0,005. Abgeschnittene oder falsch gerundete Werte sind falsch (Nutzerentscheidung nach dem Abschluss-Review am 2026-12-07; vorher ±0,01). Zusätzlich gilt für x₁/x₂ der korrekt gerundete Wert des zweiten Rechenwegs (−b ± gerundetes √D) / 2a, denn er kann um 0,01 abweichen (z. B. x² − 9x − 6 = 0: 9,62 exakt, 9,63 über √105 ≈ 10,25).
 - **x₁ und x₂** dürfen in beliebiger Reihenfolge stehen.
 - **Ein Schritt muss stimmen,** bevor der nächste kommt. Folgefehler über Schrittgrenzen hinweg gibt es deshalb nicht.
 - **Versuche sind unbegrenzt.** Ab dem 2. Fehlversuch im selben Schritt erscheint „Lösung zeigen“. Es füllt die Felder richtig aus und gibt den Schritt frei.
@@ -98,6 +98,9 @@ Sie wird zentral in `format.js` umgesetzt. Die Konstanten dort sind so gehalten,
 | durch 2 statt durch 2a geteilt | „Der Nenner ist 2a = 2 · 2 = 4“ |
 | −b falsch (−(−3) als −3) | „−b = −(−3) = 3“ |
 | auf 1 statt 2 Nachkommastellen gerundet | „Runde auf zwei Nachkommastellen“ |
+| abgeschnitten bzw. falsch gerundet (höchstens 0,01 daneben) | „Fast! Ist die dritte Nachkommastelle 5 oder größer, wird die zweite um 1 erhöht.“ |
+| x₁ und x₂ gleich eingegeben, obwohl es zwei Lösungen gibt | „x₁ und x₂ sind verschieden: Rechne einmal mit + und einmal mit −.“ |
+| bei D = 0 falsch gewählt | „Schau auf D: D = 0. Was ergibt ± √0?“ |
 | sonst | „Noch nicht richtig. Rechne den Schritt noch einmal nach.“ |
 
 Die genauen Formulierungen legt der Erbauer fest. Die eingesetzten Zahlen stammen immer aus der aktuellen Aufgabe.
@@ -226,7 +229,7 @@ mitternacht/
    - Schreibweise
    - jedes Fehlerbild → richtiger Hinweis
    - Folgefehler
-   - Generator über 10 000 Aufgaben (Bereiche, Verteilung, keine nicht abbrechenden Brüche, Toleranz deckt den Rundungsweg ab)
+   - Generator über 10 000 Aufgaben (Bereiche, Verteilung, keine nicht abbrechenden Brüche, beide Rechenwege – exaktes und gerundetes √D – werden akzeptiert)
    - Build ohne externe URLs
 2. Bildschirmfotos mit `firefox --headless --screenshot` bei 1366×768 und 1920×1080, per Auge mit dem Entwurf vergleichen.
 3. Gemeinsam mit dem Nutzer per Doppelklick in Firefox prüfen:

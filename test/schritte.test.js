@@ -30,10 +30,19 @@ test('Abfragen im Übungsmodus', () => {
   assert.equal(s[5].abfrage.typ, 'abschluss');
 });
 
-test('irrational: gerundete Zeilen und Toleranz 0,01', () => {
+test('irrational: gerundete Zeilen, Toleranz 0,005 und Rechenweg über gerundetes √D', () => {
   const s = schritte(2, -3, -1);
   assert.deepEqual(zeilen(s[4]), ['√D = √17 ≈ 4,12', 'x₁ = (3 + √17) / 4 ≈ 1,78', 'x₂ = (3 − √17) / 4 ≈ −0,28']);
-  assert.ok(s[4].abfrage.felder.every((f) => f.toleranz === 0.01));
+  assert.ok(s[4].abfrage.felder.every((f) => f.toleranz === 0.005));
+  const [, x1, x2] = schritte(1, -9, -6)[4].abfrage.felder;
+  assert.equal(x1.auchRichtig, 9.63);
+  assert.equal(x2.auchRichtig, -0.63);
+});
+
+test('c = 0 beim Einsetzen: 3x² + 6x = 0', () => {
+  const s = schritte(3, 6, 0);
+  assert.equal(zeilen(s[1]).at(-1), '= (−6 ± √(6² − 4 · 3 · 0)) / (2 · 3)');
+  assert.equal(zeilen(s[2])[1], '= 6² − 4 · 3 · 0');
 });
 
 test('rational, nicht abbrechend: 3x² − 4x + 1 = 0', () => {

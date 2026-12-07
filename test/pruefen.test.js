@@ -76,3 +76,48 @@ test('Schritt 5 bei D = 0 (Review Focus 5) und Lösung zeigen', () => {
   assert.deepEqual(sollEingaben(schritte(2, -3, -1)[4]), { wurzelD: '4,12', x1: '1,78', x2: '−0,28' });
   assert.deepEqual(sollEingaben(schritte(2, -3, -5)[0]), { a: '2', b: '−3', c: '−5' });
 });
+
+// Nutzerentscheidung nach dem Abschluss-Review: nur korrekt gerundete Werte gelten.
+test('Rundung: √D nur korrekt gerundet oder genauer', () => {
+  for (const [w, status] of [['4,12', 'richtig'], ['4,123', 'richtig'], ['4,13', 'falsch'], ['4,11', 'falsch']]) {
+    assert.equal(pruefe([2, -3, -1], 5, { wurzelD: w, x1: '1,78', x2: '-0,28' }).felder.wurzelD, status, w);
+  }
+  const fast = pruefe([1, 3, 1], 5, { wurzelD: '2,23', x1: '-0,38', x2: '-2,62' });
+  assert.equal(fast.richtig, false);
+  assert.equal(fast.hinweis, 'Fast! Ist die dritte Nachkommastelle 5 oder größer, wird die zweite um 1 erhöht.');
+});
+
+test('Rundung: abgeschnittenes x ist falsch, beide Rechenwege sind richtig', () => {
+  const abgeschnitten = pruefe([1, 3, 1], 5, { wurzelD: '2,24', x1: '-0,38', x2: '-2,61' });
+  assert.equal(abgeschnitten.richtig, false);
+  assert.equal(abgeschnitten.felder.x2, 'falsch');
+  assert.equal(abgeschnitten.hinweis, 'Fast! Ist die dritte Nachkommastelle 5 oder größer, wird die zweite um 1 erhöht.');
+  // x² − 9x − 6 = 0: √105 ≈ 10,25; exakt gerundet 9,62 / −0,62, über gerundetes √D 9,63 / −0,63
+  assert.equal(pruefe([1, -9, -6], 5, { wurzelD: '10,25', x1: '9,62', x2: '-0,62' }).richtig, true);
+  assert.equal(pruefe([1, -9, -6], 5, { wurzelD: '10,25', x1: '9,63', x2: '-0,63' }).richtig, true);
+  assert.equal(pruefe([1, -9, -6], 5, { wurzelD: '10,25', x1: '-0,63', x2: '9,63' }).richtig, true);
+  assert.equal(pruefe([1, -9, -6], 5, { wurzelD: '10,25', x1: '9,61', x2: '-0,62' }).felder.x1, 'falsch');
+});
+
+test('Hinweis bei zweimal demselben x statt Rundungs-Tipp', () => {
+  const r = pruefe([2, -3, -5], 5, { wurzelD: '7', x1: '2,5', x2: '2,5' });
+  assert.equal(r.hinweis, 'x₁ und x₂ sind verschieden: Rechne einmal mit + und einmal mit −.');
+});
+
+test('Folgefehler nennt beide Felder, wenn b² und 4 · a · c falsch sind', () => {
+  const r = pruefe([2, -3, -5], 3, { b2: '-9', vierAC: '40', D: '-49' });
+  assert.equal(r.felder.D, 'folgefehler');
+  assert.equal(r.folgefehlerText.D, 'Folgefehler: stimmt, sobald b² und 4 · a · c stimmen');
+});
+
+test('Unlesbare Eingabe ist „keine Zahl“, nicht „leer“', () => {
+  const r = pruefe([2, -3, -5], 1, { a: '2', b: '1/2', c: '-5' });
+  assert.equal(r.felder.b, 'ungueltig');
+  assert.equal(r.hinweis, 'Das ist keine Zahl. Schreibe zum Beispiel −2,5.');
+  assert.equal(pruefe([2, -3, -5], 1, { a: '2', b: '  ', c: '-5' }).felder.b, 'leer');
+});
+
+test('Schritt 4 bei D = 0 spricht nicht vom Vorzeichen', () => {
+  const s = schritte(1, -4, 4)[3];
+  assert.deepEqual(pruefeWahl(s, 'zwei', loese(1, -4, 4)), { richtig: false, hinweis: 'Schau auf D: D = 0. Was ergibt ± √0?' });
+});

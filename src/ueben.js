@@ -138,12 +138,13 @@ ${seitenleisteHtml(s)}`;
       const input = karte.elements[id];
       const anzeige = karte.querySelector(`#u-${id}-status`);
       input.classList.toggle('ist-richtig', status === 'richtig');
-      input.classList.toggle('ist-falsch', status === 'falsch' || status === 'folgefehler' || status === 'leer');
+      input.classList.toggle('ist-falsch', ['falsch', 'folgefehler', 'leer', 'ungueltig'].includes(status));
       input.toggleAttribute('aria-invalid', status !== null && status !== 'richtig');
       anzeige.className = `feld-status status-${status ?? 'neutral'}`;
       if (status === 'richtig') anzeige.innerHTML = `${SYMBOL_RICHTIG}<span>richtig</span>`;
       else if (status === 'falsch') anzeige.innerHTML = `${SYMBOL_FALSCH}<span>noch nicht</span>`;
       else if (status === 'leer') anzeige.innerHTML = `${SYMBOL_FALSCH}<span>fehlt noch</span>`;
+      else if (status === 'ungueltig') anzeige.innerHTML = `${SYMBOL_FALSCH}<span>keine Zahl</span>`;
       else if (status === 'folgefehler') anzeige.textContent = folgeText;
       else anzeige.textContent = '';
     }

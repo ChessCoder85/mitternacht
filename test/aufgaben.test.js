@@ -2,6 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { erzeugeAufgabe, mulberry32, schluessel, A_WERTE } from '../src/aufgaben.js';
 import { loese, istAbbrechend, runde2 } from '../src/rechnen.js';
+import { schritte } from '../src/schritte.js';
+import { pruefeFelder, sollEingaben } from '../src/pruefen.js';
+import { zahl2 } from '../src/format.js';
 
 const N = 10000;
 const aufgaben = (() => {
@@ -45,13 +48,25 @@ test('Verteilung ±3 Prozentpunkte', () => {
   }
 });
 
-test('Toleranz 0,01 deckt den Weg über gerundetes √D ab', () => {
+test('Beide Rechenwege werden akzeptiert: exaktes und gerundetes √D', () => {
   for (const t of aufgaben.filter((x) => x.art === 'gerundet')) {
+    const s = schritte(t.a, t.b, t.c)[4];
     const l = loese(t.a, t.b, t.c);
+    assert.equal(pruefeFelder(s, sollEingaben(s), l).richtig, true, schluessel(t.a, t.b, t.c));
     const w = runde2(Math.sqrt(l.D));
-    for (const [z, s] of [[l.x1, w], [l.x2, -w]]) {
-      assert.ok(Math.abs(runde2((-t.b + s) / (2 * t.a)) - z.wert) <= 0.01, schluessel(t.a, t.b, t.c));
-    }
+    const ueberGerundet = {
+      wurzelD: zahl2(w),
+      x1: zahl2((-t.b + w) / (2 * t.a)),
+      x2: zahl2((-t.b - w) / (2 * t.a)),
+    };
+    assert.equal(pruefeFelder(s, ueberGerundet, l).richtig, true, schluessel(t.a, t.b, t.c));
+  }
+});
+
+test('Jeder Wert von a kommt bei glatten und doppelten Lösungen vor', () => {
+  for (const art of ['glatt', 'doppelt']) {
+    const werte = new Set(aufgaben.filter((t) => t.art === art).map((t) => t.a));
+    assert.deepEqual([...werte].sort((p, q) => p - q), [...A_WERTE].sort((p, q) => p - q), art);
   }
 });
 

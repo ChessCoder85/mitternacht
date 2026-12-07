@@ -39,7 +39,7 @@ const ERZEUGER = {
     const q2 = z() < 0.7 ? 1 : 2;
     const p1 = ganzzahl(z, -6, 6);
     const p2 = ganzzahl(z, -6, 6);
-    const k = waehle(z, [1, 1, 1, -1, 2, -2]);
+    const k = waehle(z, [1, 1, 1, -1, 2, -2, 3, -3, 5]);
     if (p1 * q2 === p2 * q1) return null;
     return { a: k * q1 * q2, b: -k * (q1 * p2 + q2 * p1), c: k * p1 * p2 };
   },
@@ -50,7 +50,7 @@ const ERZEUGER = {
   doppelt(z) {
     const q = z() < 0.8 ? 1 : 2;
     const p = ohneNull(z, 6);
-    const k = waehle(z, [1, 1, -1, 2, -2, 3]);
+    const k = waehle(z, [1, 1, -1, 2, -2, 3, -3, 5]);
     return { a: k * q * q, b: -2 * k * p * q, c: k * p * p };
   },
   keine(z) {

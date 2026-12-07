@@ -203,7 +203,7 @@ sub { font-size: .55em; }
 .felder-gitter input.ist-falsch { border-color: var(--falsch); background: var(--falsch-flaeche); }
 .feld-status { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 700; }
 .status-richtig { color: var(--richtig); }
-.status-falsch, .status-leer { color: var(--falsch); }
+.status-falsch, .status-leer, .status-ungueltig { color: var(--falsch); }
 .status-folgefehler { color: var(--gedaempft); font-weight: 400; }
 
 .hinweis {
