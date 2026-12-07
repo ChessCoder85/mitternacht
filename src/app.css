@@ -47,6 +47,10 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* Kein Doppeltipp-Zoom und keine Tipp-Verzögerung auf Tablets */
+button, input, .buehne { touch-action: manipulation; }
+button { -webkit-tap-highlight-color: transparent; }
 body { background: var(--grund); color: var(--text); font-family: var(--schrift); }
 
 .app { min-height: 100vh; display: flex; flex-direction: column; }

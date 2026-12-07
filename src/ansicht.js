@@ -58,7 +58,7 @@ export function rechenwegGruppen(schritt) {
   const gruppen = [];
   for (const z of schritt.zeilen) {
     const teile = mitLeerzeichen([z.links, z.rel, z.rechts].map(ohneMarkierung));
-    if (z.links === '' && gruppen.length > 0) gruppen.at(-1).push(' ', ...teile);
+    if (z.links === '' && gruppen.length > 0) gruppen[gruppen.length - 1].push(' ', ...teile);
     else gruppen.push(teile);
   }
   return gruppen;
@@ -74,7 +74,7 @@ export function kurzfassung(schritt, l) {
     case 3:
       return `D = ${zahl(l.D)}`;
     case 4:
-      return ohneMarkierung(schritt.zeilen.at(-1).rechts);
+      return ohneMarkierung(schritt.zeilen[schritt.zeilen.length - 1].rechts);
     case 5:
       if (schritt.entfaellt) return 'entfällt, weil D < 0';
       if (l.fall === 'eine') return [{ x: '' }, ' ', gleichOderUngefaehr(l.x1)];

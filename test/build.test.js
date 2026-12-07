@@ -41,3 +41,14 @@ test('doppelte Namen brechen den Build ab', async () => {
   await writeFile(join(d, 'x.js'), 'export function doppelt() {}\n');
   await assert.rejects(baueSkript(d), /doppelt/);
 });
+
+test('keine Sprachmittel jünger als Safari 15', async () => {
+  const s = await baueSkript('src');
+  assert.doesNotMatch(s, /\.at\(|\.findLast\(|Object\.hasOwn\(|structuredClone\(|\.requestSubmit\(|\.toSorted\(/);
+});
+
+test('Meta-Tags für den iPad-Homebildschirm', async () => {
+  const h = await baue({ srcDir: 'src', outFile: ausgabe });
+  assert.match(h, /<meta name="apple-mobile-web-app-capable" content="yes">/);
+  assert.match(h, /<meta name="apple-mobile-web-app-title" content="Mitternacht">/);
+});
