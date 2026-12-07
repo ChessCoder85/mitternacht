@@ -1,9 +1,11 @@
 // Einstieg: Moduswechsel, Tastatur, Vollbild und Startadresse.
 import { tasteZuAktion, leseHash } from './steuerung.js';
 import { starteVorfuehren } from './vorfuehren.js';
+import { starteUeben } from './ueben.js';
 
 const startHash = leseHash(location.hash);
 let aktiverModus = 'vorfuehren';
+let uebung = null;
 
 const vorfuehrung = starteVorfuehren(document.getElementById('vorfuehren'), {
   zufall: Math.random,
@@ -19,6 +21,8 @@ function zeigeModus(modus) {
   document.getElementById('ueben').hidden = modus !== 'ueben';
   document.getElementById('vollbild').hidden = modus !== 'vorfuehren';
   document.getElementById('neue-aufgabe').hidden = modus !== 'ueben';
+  // Übungsmodus erst beim ersten Öffnen starten, damit der Fokus im sichtbaren Feld landet.
+  if (modus === 'ueben' && !uebung) uebung = starteUeben(document.getElementById('ueben'), { zufall: Math.random });
 }
 
 for (const knopf of document.querySelectorAll('[data-modus]')) {
@@ -35,6 +39,8 @@ document.addEventListener('keydown', (e) => {
   if (aktion === 'weiter') vorfuehrung.weiter();
   else vorfuehrung.zurueck();
 });
+
+document.getElementById('neue-aufgabe').addEventListener('click', () => uebung?.neueAufgabe());
 
 const vollbildKnopf = document.getElementById('vollbild');
 vollbildKnopf.addEventListener('click', () => {

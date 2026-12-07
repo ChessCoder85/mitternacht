@@ -1,5 +1,5 @@
 // Gemeinsame HTML-Bausteine für Vorführ- und Übungsmodus.
-import { html, text, formelKarte, zeileText, zahl } from './format.js';
+import { html, text, formelKarte, zeileText, zahl, ka, kb, kc, gleichOderUngefaehr, menge } from './format.js';
 
 const SVG_ANFANG = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"';
 export const SYMBOL_ZURUECK = `${SVG_ANFANG} stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>`;
@@ -36,4 +36,50 @@ export function chipsHtml(a, b, c) {
   return `<span class="chip chip-a"><span class="ka">a = ${zahl(a)}</span></span>
 <span class="chip chip-b"><span class="kb">b = ${zahl(b)}</span></span>
 <span class="chip chip-c"><span class="kc">c = ${zahl(c)}</span></span>`;
+}
+
+// Term ohne gelbe Markierungen – für Rückblicke, in denen nichts hervorgehoben wird.
+export function ohneMarkierung(t) {
+  if (t == null || typeof t === 'string') return t;
+  if (Array.isArray(t)) return t.map(ohneMarkierung);
+  if ('mark' in t) return ohneMarkierung(t.mark);
+  if ('k' in t) return { k: t.k, t: ohneMarkierung(t.t) };
+  if ('bruch' in t) return { bruch: t.bruch.map(ohneMarkierung) };
+  if ('wurzel' in t) return { wurzel: ohneMarkierung(t.wurzel) };
+  return t;
+}
+
+function mitLeerzeichen(teile) {
+  return teile.filter((t) => t !== '' && t != null).flatMap((t, i) => (i === 0 ? [t] : [' ', t]));
+}
+
+// Zeilen eines Schritts als Gleichungsketten: Zeilen ohne linke Seite hängen an die vorige an.
+export function rechenwegGruppen(schritt) {
+  const gruppen = [];
+  for (const z of schritt.zeilen) {
+    const teile = mitLeerzeichen([z.links, z.rel, z.rechts].map(ohneMarkierung));
+    if (z.links === '' && gruppen.length > 0) gruppen.at(-1).push(' ', ...teile);
+    else gruppen.push(teile);
+  }
+  return gruppen;
+}
+
+// Ein Ergebnis pro erledigtem Schritt, für die Spalte „Bisher“.
+export function kurzfassung(schritt, l) {
+  switch (schritt.nr) {
+    case 1:
+      return [ka(`a = ${zahl(l.a)}`), ', ', kb(`b = ${zahl(l.b)}`), ', ', kc(`c = ${zahl(l.c)}`)];
+    case 2:
+      return 'Eingesetzt und verstanden';
+    case 3:
+      return `D = ${zahl(l.D)}`;
+    case 4:
+      return ohneMarkierung(schritt.zeilen.at(-1).rechts);
+    case 5:
+      if (schritt.entfaellt) return 'entfällt, weil D < 0';
+      if (l.fall === 'eine') return [{ x: '' }, ' ', gleichOderUngefaehr(l.x1)];
+      return [{ x: '1' }, ' ', gleichOderUngefaehr(l.x1), ', ', { x: '2' }, ' ', gleichOderUngefaehr(l.x2)];
+    default:
+      return menge(l.L);
+  }
 }

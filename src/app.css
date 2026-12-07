@@ -164,3 +164,88 @@ sub { font-size: .55em; }
 @media (min-width: 1700px) and (min-height: 950px) {
   .kopf, .modus { zoom: 1.3; }
 }
+
+/* ---------- Übungsmodus (Entwurf: Artboards „Ueben-Schritt“ und „Ueben-Geschafft“) ---------- */
+.aufgabenleiste {
+  display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;
+  padding: 16px 40px; border-bottom: 1px solid var(--linie);
+}
+.aufgabe-text { display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; }
+.loese { font-size: 18px; font-weight: 700; color: var(--gedaempft); }
+.aufgabe-gleichung { font-size: 40px; font-weight: 700; white-space: nowrap; }
+.punkte { display: flex; gap: 8px; list-style: none; margin: 0; padding: 0; font-size: 15px; font-weight: 700; }
+.punkte li { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; }
+.p-erledigt { background: var(--richtig); color: #FFFFFF; }
+.p-aktuell { background: var(--text); color: #FFFFFF; }
+.p-offen, .p-entfaellt { border: 1px solid var(--umriss-dunkel); color: var(--gedaempft); }
+.p-entfaellt { border-style: dashed; text-decoration: line-through; font-weight: 400; }
+
+.uebungsflaeche { flex: 1 1 auto; display: flex; flex-wrap: wrap; gap: 32px; padding: 24px 40px; align-items: flex-start; }
+.karte { background: var(--flaeche); border: 1px solid var(--linie); border-radius: 16px; }
+.schritt-karte {
+  flex: 999 1 600px; min-width: 0; display: flex; flex-direction: column; gap: 14px; padding: 24px 28px;
+}
+.karte-kopf { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.ueben-titel { margin: 0; font-size: 30px; }
+.versuch { font-size: 16px; color: var(--gedaempft); }
+.vorgabe { font-size: 24px; line-height: 1.4; color: var(--gedaempft); white-space: pre-wrap; }
+
+.felder-gitter {
+  display: grid; grid-template-columns: 180px 170px minmax(0, 1fr); align-items: center; column-gap: 16px; row-gap: 10px;
+}
+.feld-label { font-size: 26px; text-align: right; white-space: nowrap; }
+.felder-gitter input {
+  width: 170px; height: 56px; padding: 0 14px; border: 2px solid var(--umriss); border-radius: 10px;
+  background: var(--flaeche); color: var(--text); font: inherit; font-size: 28px;
+}
+.felder-gitter input.ist-richtig { border-color: var(--richtig); background: var(--richtig-flaeche); }
+.felder-gitter input.ist-falsch { border-color: var(--falsch); background: var(--falsch-flaeche); }
+.feld-status { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 700; }
+.status-richtig { color: var(--richtig); }
+.status-falsch, .status-leer { color: var(--falsch); }
+.status-folgefehler { color: var(--gedaempft); font-weight: 400; }
+
+.hinweis {
+  display: flex; gap: 14px; align-items: flex-start; padding: 14px 18px;
+  background: var(--hinweis-flaeche); border: 1px solid var(--hinweis-rand); border-radius: 12px;
+}
+.hinweis > svg { flex: none; width: 26px; height: 26px; margin-top: 2px; color: var(--hinweis-symbol); }
+.hinweis-text { font-size: 20px; line-height: 1.45; }
+.hinweis-erfolg { background: var(--richtig-flaeche); border-color: var(--richtig-rand); }
+.hinweis-erfolg > svg { color: var(--richtig); }
+.hinweis-erfolg .hinweis-text { font-weight: 700; color: var(--richtig); }
+
+.aktionen { display: flex; gap: 12px; flex-wrap: wrap; }
+.aktionen .knopf-primaer { padding: 0 28px; }
+.ueben-rechnung .rechnung { font-size: 30px; }
+.ueben-erklaerung { margin: 0; font-size: 20px; line-height: 1.45; color: var(--gedaempft); }
+.wahl-knoepfe { display: flex; gap: 12px; flex-wrap: wrap; }
+.wahl-knopf { font-size: 22px; min-width: 180px; border-width: 2px; }
+.wahl-falsch { border-color: var(--falsch); background: var(--falsch-flaeche); }
+.wahl-richtig { border-color: var(--richtig); background: var(--richtig-flaeche); }
+.wahl-gezeigt { border-color: var(--hinweis-rand); background: var(--hinweis-flaeche); }
+
+.seitenleiste { flex: 1 1 320px; max-width: 380px; display: flex; flex-direction: column; gap: 16px; }
+.formelkarte-klein, .bisher { display: flex; flex-direction: column; gap: 12px; padding: 20px 22px; }
+.formelkarte-klein .karte-formel { font-size: 28px; }
+.bisher { gap: 10px; font-size: 18px; }
+.bisher-zeile { display: flex; gap: 10px; align-items: baseline; }
+.bisher-nr { color: var(--richtig); font-weight: 700; }
+
+.geschafft {
+  flex: 1 1 380px; max-width: 460px; display: flex; flex-direction: column; gap: 16px; padding: 28px;
+  background: var(--richtig-flaeche); border-color: var(--richtig-rand);
+}
+.geschafft-kopf { display: flex; align-items: center; gap: 12px; color: var(--richtig); }
+.geschafft-kopf h1 { margin: 0; font-size: 32px; color: var(--text); }
+.geschafft p { margin: 0; font-size: 20px; line-height: 1.45; }
+.geschafft-menge { font-size: 48px; font-weight: 700; }
+.rechenweg { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 8px; padding: 22px 26px; }
+.rechenweg h2 { margin: 0 0 4px; font-size: 16px; color: var(--gedaempft); }
+.rw-zeile { display: flex; gap: 16px; align-items: center; font-size: 24px; }
+.rw-zeile + .rw-zeile { padding-top: 6px; border-top: 1px solid var(--linie-hell); }
+.rw-nr { flex: 0 0 22px; font-size: 16px; font-weight: 700; color: var(--richtig); }
+.rw-inhalt { display: flex; flex-wrap: wrap; align-items: center; column-gap: 28px; row-gap: 6px; }
+.rw-gruppe { white-space: nowrap; }
+.rw-entfaellt { color: var(--gedaempft); }
+.rw-entfaellt .rw-nr { color: var(--gedaempft); }
