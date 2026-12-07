@@ -50,6 +50,8 @@ html, body { margin: 0; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* Kein Doppeltipp-Zoom und keine Tipp-Verzögerung auf Tablets */
 button, input { touch-action: manipulation; }
+/* Auch Lücken zwischen den Tasten und der Seitenrand: kein Doppeltipp-Zoom (Pinch-Zoom bleibt) */
+html, body, .ziffernfeld-karte, .eingabe-ziffernfeld { touch-action: manipulation; }
 /* Bühne: senkrecht scrollen erlaubt, waagrechte Bewegungen gehören dem Wischen */
 .buehne { touch-action: pan-y; }
 button { -webkit-tap-highlight-color: transparent; }

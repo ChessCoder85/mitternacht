@@ -2,7 +2,7 @@
 import { schritte, naechster } from './schritte.js';
 import { loese } from './rechnen.js';
 import { html, text, gleichung, menge, zahl, ka, kb, kc, MAL, MINUS, INDEX_12 } from './format.js';
-import { pruefeFelder, pruefeWahl, sollEingaben } from './pruefen.js';
+import { pruefeFelder, pruefeWahl, sollEingaben, zaehltAlsVersuch } from './pruefen.js';
 import { erzeugeAufgabe, schluessel } from './aufgaben.js';
 import { ziffernfeldHtml, verbindeZiffernfeld } from './ziffernfeld.js';
 import { formelKarteHtml, rechnungHtml, rechenwegGruppen, kurzfassung, SYMBOL_RICHTIG, SYMBOL_FALSCH, SYMBOL_HINWEIS, SYMBOL_GESCHAFFT } from './ansicht.js';
@@ -174,10 +174,13 @@ ${seitenleisteHtml(s)}`;
       if (e.target.name) setzeStatus(e.target.name, null);
     });
 
+    let letzteEingaben = null;
     karte.addEventListener('submit', (e) => {
       e.preventDefault();
       if (timer) return;
       const eingaben = Object.fromEntries(s.abfrage.felder.map((f) => [f.id, karte.elements[f.id].value]));
+      const neuerVersuch = zaehltAlsVersuch(eingaben, letzteEingaben);
+      letzteEingaben = eingaben;
       const ergebnis = pruefeFelder(s, eingaben, l);
       for (const f of s.abfrage.felder) setzeStatus(f.id, ergebnis.felder[f.id], ergebnis.folgefehlerText[f.id]);
       if (ergebnis.richtig) {
@@ -185,7 +188,7 @@ ${seitenleisteHtml(s)}`;
         return;
       }
       zeigeHinweis(karte, ergebnis.hinweis);
-      if (Object.values(ergebnis.felder).includes('falsch')) zaehleFehlversuch(karte);
+      if (neuerVersuch && Object.values(ergebnis.felder).includes('falsch')) zaehleFehlversuch(karte);
       const erstesOffenes = s.abfrage.felder.find((f) => ergebnis.felder[f.id] !== 'richtig');
       aktiviere(karte.elements[erstesOffenes.id]);
       karte.elements[erstesOffenes.id].focus();
@@ -235,6 +238,7 @@ ${hinweisHtml()}
 </section>
 ${seitenleisteHtml(s)}`;
     const karte = flaeche.querySelector('.schritt-karte');
+    let letzteWahl = null;
     karte.addEventListener('click', (e) => {
       if (timer) return;
       const knopf = e.target.closest('button');
@@ -255,7 +259,8 @@ ${seitenleisteHtml(s)}`;
       }
       knopf.classList.add('wahl-falsch');
       zeigeHinweis(karte, ergebnis.hinweis);
-      zaehleFehlversuch(karte);
+      if (zaehltAlsVersuch({ wahl: knopf.dataset.wahl }, letzteWahl)) zaehleFehlversuch(karte);
+      letzteWahl = { wahl: knopf.dataset.wahl };
     });
     karte.querySelector('.wahl-knopf').focus();
   }

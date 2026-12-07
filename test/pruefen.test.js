@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loese } from '../src/rechnen.js';
 import { schritte } from '../src/schritte.js';
-import { parseZahl, leseKoeffizienten, pruefeFelder, pruefeWahl, sollEingaben } from '../src/pruefen.js';
+import { parseZahl, leseKoeffizienten, pruefeFelder, pruefeWahl, sollEingaben, zaehltAlsVersuch } from '../src/pruefen.js';
 
 const pruefe = (abc, nr, eingaben) => pruefeFelder(schritte(...abc)[nr - 1], eingaben, loese(...abc));
 
@@ -120,4 +120,12 @@ test('Unlesbare Eingabe ist „keine Zahl“, nicht „leer“', () => {
 test('Schritt 4 bei D = 0 spricht nicht vom Vorzeichen', () => {
   const s = schritte(1, -4, 4)[3];
   assert.deepEqual(pruefeWahl(s, 'zwei', loese(1, -4, 4)), { richtig: false, hinweis: 'Schau auf D: D = 0. Was ergibt ± √0?' });
+});
+
+test('Doppeltipp auf Prüfen: gleiche Eingabe zählt nicht als neuer Versuch', () => {
+  assert.equal(zaehltAlsVersuch({ a: '2' }, null), true);
+  assert.equal(zaehltAlsVersuch({ a: '2', b: '3' }, { a: '2', b: '3' }), false);
+  assert.equal(zaehltAlsVersuch({ a: '2', b: '4' }, { a: '2', b: '3' }), true);
+  assert.equal(zaehltAlsVersuch({ wahl: 'zwei' }, { wahl: 'zwei' }), false);
+  assert.equal(zaehltAlsVersuch({ wahl: 'eine' }, { wahl: 'zwei' }), true);
 });

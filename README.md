@@ -15,8 +15,11 @@ und ohne Konto und lädt nichts aus dem Internet nach.
 ## 1. Öffnen
 
 - **Im Browser:** den Link oben öffnen.
-- **Am PC oder Laptop auch ohne Internet:** Doppelklick auf `dist/mitternacht.html`. Die Datei
-  öffnet sich im Browser.
+- **Am PC oder Laptop auch ohne Internet:** Die App als Datei speichern und per Doppelklick öffnen.
+  Die Datei bekommst du so: Link oben in Firefox öffnen, **Strg+S** drücken, als Dateityp
+  „Webseite, nur HTML“ wählen und z. B. unter „Dokumente“ speichern. Die gespeicherte Datei
+  enthält alles und braucht kein Internet. (Wer das Repository selbst baut, findet sie als
+  `dist/mitternacht.html`, siehe „Für Entwickler“.)
 
 Wenn Firefox auf Ubuntu als Snap installiert ist (Standard bei Ubuntu 22.04), darf er nur Dateien
 in deinem persönlichen Ordner öffnen, zum Beispiel unter „Dokumente“, aber nicht in versteckten

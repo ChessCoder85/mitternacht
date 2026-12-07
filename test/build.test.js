@@ -52,3 +52,8 @@ test('Meta-Tags für den iPad-Homebildschirm', async () => {
   assert.match(h, /<meta name="apple-mobile-web-app-capable" content="yes">/);
   assert.match(h, /<meta name="apple-mobile-web-app-title" content="Mitternacht">/);
 });
+
+test('Kein Doppeltipp-Zoom, auch nicht in den Lücken des Ziffernfelds', async () => {
+  const h = await baue({ srcDir: 'src', outFile: ausgabe });
+  assert.match(h, /html, body, \.ziffernfeld-karte, \.eingabe-ziffernfeld \{ touch-action: manipulation; \}/);
+});

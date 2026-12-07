@@ -22,3 +22,9 @@ test('Workflow hat die nötigen Rechte', () => {
   assert.match(workflow, /pages:\s*write/);
   assert.match(workflow, /id-token:\s*write/);
 });
+
+test('README erklärt, wie man die Datei ohne Repository-Build bekommt', async () => {
+  const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
+  assert.match(readme, /Strg\+S/);
+  assert.match(readme, /Webseite, nur HTML/);
+});

@@ -166,3 +166,10 @@ export function sollEingaben(schritt) {
     schritt.abfrage.felder.map((f) => [f.id, f.toleranz === 0 ? zahl(f.soll) : zahl2(f.soll)]),
   );
 }
+
+// Ein Fehlversuch zählt nur, wenn sich die Eingabe seit der letzten Prüfung geändert hat.
+// So zählt ein schneller Doppeltipp auf „Prüfen“ nicht doppelt.
+export function zaehltAlsVersuch(eingaben, vorher) {
+  if (!vorher) return true;
+  return Object.keys(eingaben).some((k) => eingaben[k] !== vorher[k]);
+}
